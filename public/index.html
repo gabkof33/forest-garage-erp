@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forest Garage</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <meta property="og:title" content="Forest Garage">
+  <meta property="og:image" content="/logo.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div id="splash">
+    <div class="splash-card">
+      <img src="logo.svg" alt="Forest Garage" class="logo splash-logo">
+      <p>Carregando...</p>
+    </div>
+  </div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="logo.svg" alt="Logo ERP" class="logo">
+        <span>Forest Garage</span>
+      </div>
+      <nav>
+        <button class="nav-link" data-target="dashboard"><i class="fa-solid fa-house icon"></i>Dashboard</button>
+        <button class="nav-link" data-target="products"><i class="fa-solid fa-box-open icon"></i>Produtos</button>
+        <button class="nav-link" data-target="sales"><i class="fa-solid fa-receipt icon"></i>PDV</button>
+        <button class="nav-link" data-target="clients"><i class="fa-solid fa-users icon"></i>Clientes</button>
+        <button class="nav-link" data-target="reports"><i class="fa-solid fa-chart-line icon"></i>Relatórios</button>
+      </nav>
+    </aside>
+
+    <div class="content">
+      <header>
+        <div class="header-brand">
+          <img src="logo.svg" alt="Logo" class="logo small">
+          <h1>Forest Garage</h1>
+        </div>
+        <div id="user-info"></div>
+        <button id="btn-logout" class="hidden"><i class="fa-solid fa-right-from-bracket icon"></i>Sair</button>
+      </header>
+
+      <main>
+        <section id="login-section">
+          <h2>Login</h2>
+          <img src="logo.svg" alt="Logo ERP" class="logo login-logo">
+          <form id="login-form">
+            <input type="email" id="login-email" placeholder="Email" required>
+            <input type="password" id="login-password" placeholder="Senha" required>
+            <button type="submit">Entrar</button>
+            <p class="hint">Admin padrão: admin@erp.local / admin123</p>
+          </form>
+        </section>
+
+        <section id="dashboard" class="hidden card-grid">
+          <div class="card">
+            <p>Total de Vendas Hoje</p>
+            <strong id="kpi-vendas">0</strong>
+          </div>
+          <div class="card">
+            <p>Receita no Mês</p>
+            <strong id="kpi-receita">R$ 0,00</strong>
+          </div>
+          <div class="card">
+            <p>Receita Acumulada</p>
+            <strong id="kpi-receita-total">R$ 0,00</strong>
+          </div>
+          <div class="card">
+            <p>Produtos em Falta</p>
+            <strong id="kpi-falta">0</strong>
+          </div>
+          <div class="card">
+            <p>Top Produtos</p>
+            <ul id="kpi-top"></ul>
+          </div>
+          <div class="card wide">
+            <p>Top Produtos (gráfico)</p>
+            <canvas id="top-chart"></canvas>
+          </div>
+        </section>
+
+        <section id="products" class="hidden">
+          <div class="section-header">
+            <h2>Produtos</h2>
+            <div>
+              <input id="search-product" placeholder="Buscar...">
+              <button id="btn-new-product"><i class="fa-solid fa-plus icon"></i>Novo</button>
+              <button id="btn-new-category" class="secondary"><i class="fa-solid fa-tags icon"></i>Nova categoria</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Nome</th><th>Preço</th><th>Estoque</th><th>Categoria</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="products-body"></tbody>
+          </table>
+          <div class="category-box">
+            <h3>Categorias</h3>
+            <ul id="categories-list"></ul>
+          </div>
+        </section>
+
+        <section id="sales" class="hidden">
+          <h2>PDV</h2>
+          <form id="sale-form">
+            <div class="grid">
+              <label>Cliente (opcional)<input type="text" id="sale-client" list="clients-datalist" placeholder="Digite nome ou id"></label>
+              <label>Forma de pagamento
+                <select id="sale-payment" required>
+                  <option value="dinheiro">Dinheiro</option>
+                  <option value="cartao">Cartão</option>
+                  <option value="pix">PIX</option>
+                </select>
+              </label>
+            </div>
+            <div id="sale-items"></div>
+            <button type="button" id="btn-add-item">Adicionar item</button>
+            <p>Total: <strong id="sale-total">R$ 0,00</strong></p>
+            <button type="submit">Registrar venda</button>
+          </form>
+          <datalist id="products-datalist"></datalist>
+          <datalist id="clients-datalist"></datalist>
+        </section>
+
+        <section id="clients" class="hidden">
+          <div class="section-header">
+            <h2>Clientes</h2>
+            <button id="btn-new-client"><i class="fa-solid fa-plus icon"></i>Novo</button>
+          </div>
+          <table>
+            <thead><tr><th>Nome</th><th>Telefone</th><th>Email</th><th>Documento</th></tr></thead>
+            <tbody id="clients-body"></tbody>
+          </table>
+        </section>
+
+        <section id="reports" class="hidden">
+          <h2>Relatórios</h2>
+          <button id="btn-load-reports"><i class="fa-solid fa-calendar-days icon"></i>Vendas por período</button>
+      <button id="btn-print-summary"><i class="fa-solid fa-print icon"></i>Imprimir receita total</button>
+      <div id="report-sales"></div>
+      <div id="print-area" class="hidden">
+        <h3>Resumo de Receita</h3>
+        <p id="print-total"></p>
+        <table id="print-months" class="print-table">
+          <thead><tr><th>Mês</th><th>Valor (R$)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Produto -->
+  <div id="modal-backdrop" class="hidden modal-backdrop">
+    <div class="modal">
+      <h3 id="modal-title">Novo produto</h3>
+      <form id="product-form">
+        <label>Nome<input type="text" id="prod-name" required></label>
+        <label>Preço<input type="number" step="0.01" id="prod-price" required></label>
+        <label>Estoque<input type="number" step="1" id="prod-stock" required></label>
+        <label>Código de barras (13 dígitos)<input type="text" id="prod-barcode" maxlength="13" pattern="\d{13}" inputmode="numeric" title="13 dígitos numéricos"></label>
+        <label>Categoria
+          <select id="prod-category">
+            <option value="">Sem categoria</option>
+          </select>
+        </label>
+        <label>Nova categoria (cria se preenchido)<input type="text" id="prod-new-category"></label>
+        <div class="modal-actions">
+          <button type="submit" class="primary">Salvar</button>
+          <button type="button" id="modal-cancel">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
